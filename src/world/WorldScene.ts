@@ -358,7 +358,8 @@ export class WorldScene {
       this.scene.fog = this.fog
       if (this.vehicle?.definition.id === 'rocket') {
         const floor = heightAt(this.state.x, this.state.z), blend = THREE.MathUtils.smoothstep(this.state.y - floor, 8, 35)
-        this.desiredFocus.y = THREE.MathUtils.lerp(this.player.position.y + 1, (this.state.y + floor) / 2 + 2, blend)
+        // On handhelds, frame the rocket rather than the midpoint to keep it below the flight HUD.
+        this.desiredFocus.y = mobile ? this.player.position.y + 1 : THREE.MathUtils.lerp(this.player.position.y + 1, (this.state.y + floor) / 2 + 2, blend)
         this.offset.set(THREE.MathUtils.lerp(this.offset.x, 60, blend), THREE.MathUtils.lerp(25, 85, blend), THREE.MathUtils.lerp(this.offset.z, 90, blend))
       }
       if (this.vehicle && this.state.y - heightAt(this.state.x, this.state.z) > 15) this.scene.fog = this.aerialFog
@@ -439,7 +440,8 @@ export class WorldScene {
   private vehicleSpan() {
     if (!this.vehicle) return 0
     const altitude = Math.max(0, this.state.y - heightAt(this.state.x, this.state.z))
-    return this.vehicle.definition.id === 'rocket' ? 28 + altitude * 1.7 : this.vehicle.definition.id === 'plane' ? 30 + altitude * .75 : this.vehicle.definition.id === 'boat' ? 30 : 26
+    const mobile = this.handheld || this.mount.clientWidth < 700
+    return this.vehicle.definition.id === 'rocket' ? 28 + altitude * (mobile ? .65 : 1.7) : this.vehicle.definition.id === 'plane' ? 30 + altitude * .75 : this.vehicle.definition.id === 'boat' ? 30 : 26
   }
   private resize = () => {
     const width = this.mount.clientWidth, height = this.mount.clientHeight
